@@ -1,0 +1,32 @@
+name: Build Jeremy Blackjack
+
+on:
+  workflow_dispatch:
+  push:
+
+jobs:
+  build:
+    strategy:
+      matrix:
+        os: [windows-latest, macos-latest, ubuntu-latest]
+
+    runs-on: ${{ matrix.os }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+
+      - name: Install PyInstaller
+        run: python -m pip install pyinstaller
+
+      - name: Build game
+        run: python -m PyInstaller --onefile --name JeremyBlackjack main.py
+
+      - name: Upload game
+        uses: actions/upload-artifact@v4
+        with:
+          name: JeremyBlackjack-${{ matrix.os }}
+          path: dist/
